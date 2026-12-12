@@ -1,0 +1,15 @@
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+qa_screenshots/
+**/qa_screenshots/
+blender/renders/
+**/blender/renders/
+blender/.render.lock
+**/blender/.render.lock
+*.zip
+.DS_Store
+**/.DS_Store
+arcade-hub/hub_preview.png
+!docs/

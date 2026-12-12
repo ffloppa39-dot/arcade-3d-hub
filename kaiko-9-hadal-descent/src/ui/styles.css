@@ -1,0 +1,348 @@
+html, body, #app, #game-canvas, #ui-root {
+  width: 100%; height: 100%; margin: 0; overflow: hidden;
+}
+body { background: #030912; overscroll-behavior: none }
+#app { position: relative; isolation: isolate }
+#game-canvas, #ui-root { position: absolute; inset: 0 }
+#game-canvas { display: block; touch-action: none }
+#ui-root { pointer-events: none }
+.ka-hud, .ka-touch {
+  --cyan: #22d3ee;
+  --amber: #f59e0b;
+  --line: #85d6ec45;
+  --dim: #9abcd0;
+  --glass: linear-gradient(115deg,#04151ff0,#061924b8);
+  --gap: clamp(12px,2vw,32px);
+  --foot: 0px;
+  position: absolute;
+  inset: calc(env(safe-area-inset-top,0px) + var(--gap))
+    calc(env(safe-area-inset-right,0px) + var(--gap))
+    calc(env(safe-area-inset-bottom,0px) + var(--gap))
+    calc(env(safe-area-inset-left,0px) + var(--gap));
+  pointer-events: none; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+  color: #e2faff; font: 12px/1.3 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums; text-transform: uppercase;
+}
+.ka-hud *, .ka-touch * { box-sizing: border-box }
+.ka-hud [hidden], .ka-touch[hidden], [data-ka-modal] .ka-touch { display: none }
+.ka-hud svg, .ka-touch svg {
+  display:block; width:18px; height:18px; stroke:currentColor; stroke-width:1.7;
+  stroke-linecap:round; stroke-linejoin:round; fill:none; flex:none;
+}
+.ka-hud button, .ka-touch button {
+  pointer-events:auto; cursor:pointer; color:inherit; font:inherit; text-transform:inherit;
+  background:var(--glass); border:1px solid var(--line); border-radius:6px;
+  min-width:0; min-height:44px; padding:0 12px; display:flex;
+  align-items:center; justify-content:center; gap:8px; touch-action:manipulation;
+  transition:background-color .15s, border-color .15s, color .15s;
+}
+.ka-hud button svg { color:var(--cyan) }
+.ka-hud :focus-visible, .ka-touch :focus-visible { outline:2px solid var(--amber); outline-offset:2px }
+@media (hover:hover) {
+  .ka-hud button:hover, .ka-touch button:hover { border-color:var(--cyan); color:white }
+}
+.ka-hud button:active { background:#124657 }
+.ka-hud small { font-size:10px; color:var(--dim); letter-spacing:.15em }
+.ka-hud em { font-style:normal; font-size:12px }
+.ka-top, .ka-metrics, .ka-route, .ka-route span, .ka-tools, .ka-performance, .ka-status,
+.ka-status span, .ka-alert, .ka-drawer header, .ka-field > span, .ka-switch {
+  display:flex; align-items:center; justify-content:space-between;
+}
+.ka-top { align-items:flex-start; gap:10px }
+.ka-navigation, .ka-objective, .ka-objective b { min-width:0 }
+.ka-navigation, .ka-vitals {
+  border:1px solid var(--line); border-left:2px solid var(--cyan);
+  background:var(--glass); border-radius:2px 7px 7px 2px;
+  box-shadow:0 6px 28px #0002;
+}
+.ka-metrics { padding:10px 16px; gap:clamp(12px,2vw,36px); white-space:nowrap }
+.ka-metrics strong { display:block; line-height:24px; font-size:14px }
+.ka-depth strong { color:var(--cyan); font-size:23px; letter-spacing:-.04em }
+.ka-route { border-top:1px solid var(--line); padding:7px 14px; gap:16px; justify-content:flex-start }
+.ka-route span { gap:6px; white-space:nowrap }
+.ka-route b { font-weight:500 }
+.ka-heading i { color:var(--cyan) }
+.ka-objective { color:#ffcb73 }
+.ka-objective svg { fill:var(--amber); stroke:var(--amber) }
+.ka-objective b { overflow:hidden; text-overflow:ellipsis }
+.ka-tools, .ka-performance { gap:7px }
+.ka-tools { flex:none; font-size:11px }
+.ka-performance { padding:0 10px; color:#b2d5df; text-shadow:0 1px 4px black }
+.ka-performance b { color:var(--cyan) }
+.ka-performance i { width:1px; height:12px; background:var(--line) }
+.ka-vitals { position:absolute; bottom:var(--foot); left:0; width:300px; padding:12px 14px }
+.ka-stat { display:grid; grid-template-columns:18px auto 1fr 4ch; gap:8px; align-items:center }
+.ka-stat + .ka-stat { margin-top:8px }
+.ka-stat > span { width:14ch }
+.ka-stat strong { text-align:right }
+.ka-stat svg, .ka-status .is-on { color:var(--cyan) }
+.ka-stat i { height:5px; background:#7297a84d }
+.ka-stat b { display:block; height:100%; background:var(--cyan); transform-origin:left }
+.ka-stat b.is-low { background:var(--amber) }
+.ka-stat strong.is-low, .ka-metrics .is-hot { color:#ffad50 }
+.ka-status { padding-top:10px; margin-top:10px; border-top:1px solid var(--line); color:var(--dim); font-size:10px }
+.ka-status span { gap:5px }
+.ka-status > span[data-id]::before { content:''; width:5px; height:5px; border-radius:50%; background:currentColor; opacity:.35 }
+.ka-status > span.is-on::before { opacity:1; box-shadow:0 0 6px var(--cyan) }
+.ka-status i { display:flex; gap:2px }
+.ka-status b { width:3px; height:9px; background:#66809066 }
+.ka-status b.is-on { background:var(--cyan) }
+.ka-status b.is-on:nth-child(n+5) { background:var(--amber) }
+.ka-scope {
+  position:absolute; right:0; bottom:var(--foot); width:clamp(124px,12vw,172px);
+  text-align:center; color:#aff7ff; text-shadow:0 1px 4px #000; font-size:11px;
+}
+.ka-scope canvas { width:100%; height:auto; display:block; margin-bottom:4px }
+.ka-alert, .ka-scan { position:absolute; left:50%; transform:translate(-50%,-50%) }
+.ka-alert {
+  top:max(120px,22%); padding:7px 12px; gap:8px; white-space:nowrap;
+  color:#ffbe54; background:#271908ed; border:1px solid currentColor; letter-spacing:.08em;
+}
+.ka-alert.is-danger { color:#ff896b; background:#300c05ed }
+.ka-scan {
+  top:50%; width:96px; height:96px; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; background:radial-gradient(#00101bec, #00101b55 62%,transparent 65%); color:var(--cyan);
+}
+.ka-scan strong { font-size:20px }
+.ka-scan small { font-size:9px; color:white }
+.ka-scan svg { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); stroke-width:3 }
+.ka-scan circle:first-child { stroke:#a6f6ff40 }
+
+.ka-hud dialog {
+  pointer-events:auto; color:inherit; background:#05131dfc; border:1px solid var(--line);
+  padding:0; overscroll-behavior:contain; color-scheme:dark;
+}
+.ka-result::backdrop { background:#00091299 }
+.ka-drawer::backdrop { background:rgba(2, 8, 16, 0.14) }
+.ka-hud .ka-drawer { background:#05131de8; backdrop-filter:blur(12px) }
+.ka-hud h2 { font:600 24px/1.2 system-ui,sans-serif; margin:6px 0 0; text-transform:none; letter-spacing:-.03em }
+.ka-drawer {
+  --side:clamp(14px,4vw,24px);
+  margin:0 0 0 auto; width:min(420px,100%); max-width:100%; height:100%; max-height:100%;
+  box-shadow:-20px 0 70px #0006; transform:translateX(100%);
+  transition:transform .24s ease, overlay .24s allow-discrete, display .24s allow-discrete;
+}
+.ka-drawer[open] { display:flex; flex-direction:column; transform:none }
+@starting-style { .ka-drawer[open] { transform:translateX(100%) } }
+.ka-drawer header {
+  padding:calc(18px + env(safe-area-inset-top,0px)) calc(var(--side) + env(safe-area-inset-right,0px)) 18px var(--side);
+  border-bottom:1px solid var(--line);
+}
+.ka-scroll {
+  overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#225364 transparent;
+  padding:0 calc(var(--side) + env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) var(--side);
+}
+.ka-scroll h3 { display:flex; align-items:center; gap:10px; margin:22px 0 16px; color:var(--cyan); font-size:12px; letter-spacing:.1em }
+.ka-scroll h3 span { color:#e2faff }
+.ka-scroll h3::after { content:''; flex:1; height:1px; background:var(--line) }
+.ka-field, .ka-switch { margin-bottom:14px; color:var(--dim); font-size:11px }
+.ka-field output { color:#d9fbff; text-transform:none }
+.ka-segments, .ka-palette { display:flex; gap:4px; margin-top:7px }
+.ka-segments button, .ka-palette button { flex:1; padding:0; background:#0a202d; min-height:40px; font-size:clamp(10px,2.8vw,12px); text-transform:capitalize }
+.ka-drawer button[aria-pressed=true], .ka-drawer button[aria-checked=true], .ka-touch button[aria-pressed=true] {
+  border-color:var(--cyan); color:#8ff5ff; background:#0b3846;
+}
+.ka-palette i { width:calc(100% - 10px); height:28px; background:var(--paint); border-radius:3px; border:1px solid #ffffff36 }
+.ka-switch button { padding:3px; width:48px; min-height:26px; border-radius:20px; justify-content:flex-start }
+.ka-switch i { background:currentColor; width:18px; height:18px; border-radius:50%; transition:transform .16s }
+.ka-switch [aria-checked=true] i { transform:translateX(22px) }
+.ka-guide { border-top:1px solid var(--line); padding-top:16px; color:var(--dim); font-size:11px }
+.ka-guide summary { cursor:pointer; color:var(--cyan); padding:6px 0 }
+.ka-guide dl { display:grid; grid-template-columns:1fr auto; gap:8px }
+.ka-guide dd { margin:0; text-align:right; color:#effbff }
+.ka-guide p { text-transform:none; line-height:1.6 }
+.ka-hud .ka-result { text-align:center; padding:30px 20px; width:min(400px,92%); border-top:2px solid var(--cyan) }
+.ka-result p { margin:16px 0 24px; color:#b9d3de }
+.ka-result button { margin:auto; background:var(--cyan); color:#04151f; font-weight:bold; padding:0 24px }
+.ka-hud .ka-failed { border-color:#ff725b }
+.ka-failed h2 { color:#ff896b }
+@media (prefers-reduced-motion:reduce) {
+  .ka-hud *, .ka-touch * { transition:none }
+}
+
+/* Independent touch targets leave the rest of the viewport available for orbit. */
+.ka-touch, .ka-touch * { touch-action:none }
+.ka-touch { --pad:128px; --key:58px; --space:8px }
+.ka-stick, .ka-heave, .ka-actions { position:absolute; bottom:0 }
+.ka-stick {
+  pointer-events:auto; left:0; width:var(--pad); height:var(--pad); border-radius:50%;
+  border:1px solid #7ee8fa99; background:radial-gradient(#09304155 50%,#07192399 51%);
+  display:grid; place-items:center;
+}
+.ka-stick-cross, .ka-stick-cross::before { position:absolute; height:1px; width:90%; background:var(--line) }
+.ka-stick-cross::before { content:''; width:100%; transform:rotate(90deg) }
+.ka-stick-knob {
+  width:34%; height:34%; background:#12465ade; border:2px solid var(--cyan);
+  border-radius:50%; box-shadow:0 0 14px #22d3ee44;
+}
+.ka-stick.is-held .ka-stick-knob { background:#1e879d }
+.ka-heave, .ka-actions { display:flex; gap:var(--space) }
+.ka-heave { right:0; flex-direction:column }
+.ka-actions { right:calc(var(--key) + var(--space)); bottom:calc((var(--pad) - var(--key))/2) }
+.ka-touch button {
+  width:var(--key); height:var(--key); padding:0; font-size:10px; flex-direction:column;
+  gap:3px; border-radius:12px; border-color:#96d9eb77; touch-action:none;
+}
+.ka-heave button { height:calc((var(--pad) - var(--space))/2) }
+.ka-touch svg { width:22px; height:22px }
+.ka-heave svg { height:14px; color:var(--cyan) }
+.ka-touch [data-control=sonarPing] { color:#8ff5ff; border-color:var(--cyan) }
+.ka-cooldown [data-control=sonarPing] { border-color:var(--line); color:var(--dim) }
+.ka-touch button.is-held { color:#00131e; background:var(--cyan) }
+.ka-touch .is-held svg { color:inherit }
+
+@media (max-width:980px), (max-height:540px) {
+  .ka-performance, .ka-tools button span { display:none }
+  .ka-tools button { width:44px; padding:0 }
+  .ka-metrics { gap:12px; padding:6px 10px }
+  .ka-route { padding:5px 10px }
+}
+@media (max-width:680px), (max-height:540px) {
+  .ka-hud, .ka-touch { --gap:10px; font-size:11px }
+  .ka-long { display:none }
+  .ka-vitals { width:198px; padding:8px }
+  .ka-stat { grid-template-columns:15px auto 1fr 4ch; gap:5px }
+  .ka-stat svg { width:15px; height:15px }
+  .ka-stat > span { width:7ch }
+  .ka-stat + .ka-stat { margin-top:5px }
+  .ka-status { margin-top:6px; padding-top:6px; font-size:9px }
+  .ka-scope { width:88px; font-size:10px }
+  .ka-scope canvas { margin-bottom:1px }
+  .ka-tools { gap:4px }
+  .ka-metrics strong { font-size:12px; line-height:20px }
+  .ka-depth strong { font-size:18px }
+  .ka-route, .ka-route span { gap:5px }
+  .ka-route em { font-size:11px }
+  .ka-scan { width:78px; height:78px }
+  .ka-scan small { font-size:8px }
+  .ka-alert { font-size:10px; padding:4px 8px }
+}
+@media (max-width:680px) {
+  .ka-top { display:block }
+  .ka-tools { position:absolute; top:0; right:0 }
+  .ka-metrics { margin-right:146px; gap:5px }
+  .ka-metrics > div:nth-child(2) { order:3 }
+  .ka-metrics > div:last-child { display:none }
+  .ka-route { gap:12px }
+  .ka-navigation { padding-top:0; border:none; background:none; box-shadow:none }
+  .ka-metrics, .ka-route { background:var(--glass); border:1px solid var(--line); border-radius:6px }
+  .ka-route { margin-top:5px }
+  .ka-hud small { font-size:9px }
+  .ka-metrics strong { font-size:11px }
+  .ka-depth strong { font-size:16px }
+}
+@media (max-width:500px) {
+  .ka-metrics > div:nth-child(2) { position:absolute; top:88px; left:6px; text-shadow:0 1px 5px black }
+  .ka-metrics > div:nth-child(2) small { display:none }
+  .ka-metrics > div:last-child { display:block }
+  .ka-alert { top:max(132px,20%) }
+}
+@media (max-width:360px) {
+  .ka-metrics > div:last-child { display:none }
+  .ka-scope { width:76px }
+  .ka-route { gap:6px }
+}
+
+/* On tall screens the instrument row sits above the thumb controls. */
+.ka-touch-enabled .ka-hud { --foot:148px }
+@media (max-width:540px) {
+  .ka-touch { --pad:clamp(102px,30vw,128px); --key:clamp(44px,14vw,60px); --space:6px }
+  .ka-actions { bottom:0; display:grid; grid-template-columns:repeat(2,var(--key)) }
+  .ka-actions [data-control=sonarPing] { grid-column:span 2; width:100%; flex-direction:row }
+  .ka-touch-enabled .ka-hud { --foot:calc(clamp(102px,30vw,128px) + 14px) }
+}
+/* In landscape the scope and gauges occupy the gap between both thumbs. */
+@media (orientation:landscape) and (min-width:681px) and (max-height:600px) {
+  .ka-touch { --pad:108px; --key:50px; --space:6px }
+  .ka-touch-enabled .ka-hud { --foot:0px }
+  .ka-touch-enabled .ka-vitals { left:calc(50% - 130px); width:178px; padding:6px }
+  .ka-touch-enabled .ka-scope { right:calc(50% - 140px); width:78px }
+  .ka-touch-enabled .ka-actions {
+    display:grid; grid-template-columns:repeat(2,var(--key)); bottom:0;
+  }
+  .ka-actions [data-control=sonarPing] { grid-column:span 2; width:100%; flex-direction:row }
+}
+@media (max-height:540px) {
+  .ka-metrics { padding:3px 8px }
+  .ka-route { padding:3px 8px }
+  .ka-alert { top:90px }
+  .ka-scan { width:68px; height:68px }
+  .ka-scan small { font-size:7px }
+  .ka-scan strong { font-size:16px }
+  .ka-drawer header { padding-block:calc(8px + env(safe-area-inset-top,0px)) 8px }
+}
+@media (orientation:landscape) and (max-height:540px) and (max-width:680px) {
+  .ka-touch { --pad:94px; --key:44px; --space:4px }
+  .ka-touch-enabled .ka-hud { --foot:0px }
+  .ka-touch-enabled .ka-vitals { left:102px; width:160px; padding:4px }
+  .ka-touch-enabled .ka-scope { width:66px; right:148px }
+  .ka-actions { bottom:0; display:grid; grid-template-columns:repeat(2,var(--key)) }
+  .ka-actions [data-control=sonarPing] { grid-column:span 2; width:100%; flex-direction:row }
+  .ka-metrics > div:nth-child(2) { display:none }
+  .ka-alert { top:91px }
+}
+
+/* Leave the cockpit's physical console clear. Anchor both gauges to navigation. */
+.k9-cam-cockpit .ka-navigation { position:relative }
+.k9-cam-cockpit .ka-vitals {
+  inset:calc(100% + 6px) -1px auto -2px; width:auto; padding:7px 10px;
+  display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; font-size:11px;
+}
+.k9-cam-cockpit .ka-long { display:none }
+.k9-cam-cockpit .ka-stat { gap:4px; grid-template-columns:15px auto 1fr 4ch }
+.k9-cam-cockpit .ka-stat svg { width:15px; height:15px }
+.k9-cam-cockpit .ka-stat > span { width:auto }
+.k9-cam-cockpit .ka-stat + .ka-stat { margin:0 }
+.k9-cam-cockpit .ka-status { grid-column:1/-1; margin:0; padding-top:5px }
+.k9-cam-cockpit .ka-scope { right:0; top:54px; bottom:auto; width:clamp(78px,10vw,124px) }
+@media (min-width:681px) and (max-width:1150px) {
+  .k9-cam-cockpit .ka-alert { left:auto; right:0; transform:none; top:52px }
+  .k9-cam-cockpit:has(.ka-alert:not([hidden])) .ka-scope { top:96px }
+}
+@media (max-width:680px) {
+  .k9-cam-cockpit .ka-vitals { inset:calc(100% + 8px) auto auto 0; width:calc(100% - 98px) }
+  .k9-cam-cockpit .ka-stat svg { display:none }
+  .k9-cam-cockpit .ka-stat { grid-template-columns:auto 1fr 4ch }
+  .k9-cam-cockpit .ka-scope { top:92px }
+  .k9-cam-cockpit .ka-alert { top:214px; left:50%; right:auto; transform:translateX(-50%) }
+}
+@media (max-width:500px) {
+  .k9-cam-cockpit .ka-vitals { top:112px }
+}
+@media (orientation:landscape) and (min-width:681px) and (max-height:540px) {
+  .k9-cam-cockpit .ka-alert { right:100px; top:54px }
+  .k9-cam-cockpit:has(.ka-alert:not([hidden])) .ka-scope { top:54px }
+}
+
+@media (max-width:500px) and (min-height:800px) {
+  /* The overhead life-support display fills the first 16% of the portrait view. */
+  .k9-cam-cockpit { --overhead:max(0px,16vh - env(safe-area-inset-top,0px)) }
+  .k9-cam-cockpit .ka-top { position:relative; top:var(--overhead) }
+  .k9-cam-cockpit .ka-scope { top:calc(var(--overhead) + 92px) }
+  .k9-cam-cockpit .ka-alert { top:calc(var(--overhead) + 188px) }
+  #ui-root:has(.k9-cam-cockpit) .ka-touch { --pad:94px; --key:44px; --space:6px }
+}
+
+.ka-hint { display:none }
+@media (min-width:760px) and (hover:hover) and (pointer:fine) and (not (any-pointer:coarse)) {
+  .ka-hud .ka-hint {
+    display:block; position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+    width:max-content; max-width:calc(100% - 632px); padding:6px 10px;
+    text-align:center; text-transform:none; font:11px/1.7 ui-monospace,monospace;
+    color:#bad4df; background:#031420b8; border-radius:5px;
+    transition:opacity .75s ease; animation:ka-retire .75s ease 9s forwards;
+  }
+  @media (max-width:1199px) {
+    .ka-hud:not(.k9-cam-cockpit) .ka-hint { left:316px; right:160px; width:auto; max-width:none; transform:none }
+  }
+  .ka-hint span { white-space:nowrap }
+  .ka-hint b { color:var(--cyan) }
+  .ka-hud .ka-hint.is-faded { opacity:0 }
+  .ka-touch-enabled .ka-hint { display:none }
+  @media (prefers-reduced-motion:reduce) {
+    .ka-hud .ka-hint { animation-duration:1ms; transition:none }
+  }
+  .k9-cam-cockpit .ka-hint { max-width:100% }
+}
+@keyframes ka-retire { to { opacity:0 } }

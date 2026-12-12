@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#060911" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060911'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2322d3ee' stroke-width='3'/%3E%3Cpolygon points='27,21 45,32 27,43' fill='%23f59e0b'/%3E%3C/svg%3E"
+    />
+    <title>3D ARCADE COLLECTION — AUTOBAHN · KAIKO-9 · ORBITAL SIGNAL</title>
+    <style>
+      :root {
+        --bg: #05080f;
+        --panel: rgba(12, 18, 30, 0.78);
+        --border: rgba(148, 163, 184, 0.18);
+        --text: #eef4ff;
+        --muted: #8ea1bd;
+        --cyan: #22d3ee;
+        --amber: #f59e0b;
+        --rose: #fb7185;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        min-height: 100%;
+        background:
+          radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34, 211, 238, 0.16), transparent 70%),
+          radial-gradient(ellipse 60% 45% at 85% 95%, rgba(245, 158, 11, 0.12), transparent 65%),
+          var(--bg);
+        color: var(--text);
+        font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .grain {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.045;
+        background-image: radial-gradient(rgba(255,255,255,0.6) 1px, transparent 0);
+        background-size: 3px 3px;
+      }
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: max(28px, env(safe-area-inset-top)) 22px max(40px, env(safe-area-inset-bottom));
+        position: relative;
+        z-index: 1;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 18px;
+      }
+      .kicker {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        letter-spacing: 0.28em;
+        color: var(--cyan);
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 40px);
+        letter-spacing: 0.06em;
+        font-weight: 800;
+      }
+      .subtitle {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.5;
+        max-width: 440px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+      @media (max-width: 960px) {
+        .grid { grid-template-columns: 1fr; }
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        text-decoration: none;
+        color: inherit;
+        transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+        backdrop-filter: blur(12px);
+      }
+      .card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(34, 211, 238, 0.55);
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), 0 0 28px rgba(34, 211, 238, 0.14);
+      }
+      .cover {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background: #090e18;
+      }
+      .cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 420ms ease;
+      }
+      .card:hover .cover img { transform: scale(1.045); }
+      .badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        padding: 5px 9px;
+        border-radius: 999px;
+        background: rgba(5, 8, 15, 0.76);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #e2e8f0;
+        backdrop-filter: blur(6px);
+      }
+      .body {
+        padding: 18px 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 1;
+      }
+      .title-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      h2 {
+        font-size: 20px;
+        letter-spacing: 0.04em;
+        font-weight: 800;
+      }
+      .year {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        color: var(--amber);
+      }
+      p {
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #b7c6db;
+        flex: 1;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 4px;
+      }
+      .tags span {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 10.5px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        color: #cbd5e1;
+      }
+      .cta {
+        margin-top: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 14px;
+        border-radius: 10px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(245, 158, 11, 0.18));
+        border: 1px solid rgba(34, 211, 238, 0.42);
+        color: #f8fafc;
+      }
+      .card:hover .cta {
+        background: linear-gradient(135deg, rgba(34, 211, 238, 0.34), rgba(245, 158, 11, 0.3));
+      }
+      footer {
+        margin-top: 28px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        color: var(--muted);
+        opacity: 0.85;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grain"></div>
+    <main class="wrap">
+      <header>
+        <div>
+          <div class="kicker">WEBGL2 · BLENDER 4.5 DRACO · DSP AUDIO · DESKTOP &amp; MOBILE</div>
+          <h1>3D ARCADE COLLECTION</h1>
+        </div>
+        <div class="subtitle">
+          Три авторские 3D-игры с эталонными моделями из Blender, проработанным видом от 1-го лица, живыми приборами, синтезированным звуком и адаптацией под ПК, геймпад и телефон.
+        </div>
+      </header>
+
+      <section class="grid">
+        <a class="card" href="./autobahn/">
+          <div class="cover">
+            <img src="./covers/autobahn.png" alt="AUTOBAHN APEX" />
+            <span class="badge">01 · 3D RACING</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h2>AUTOBAHN APEX</h2>
+              <span class="year">AMG GT 63 S</span>
+            </div>
+            <p>
+              Альпийский автобан 8.4 км с сужениями 4↔2 полосы, 5 классами умного трафика, 4 режимами суток (День, Закат, Пасмурно, Лунная ночь), кокпитом 1-го лица с вращающимся рулём и сочным 4.0L V8 BiTurbo.
+            </p>
+            <div class="tags">
+              <span>84.9k Tris Hero</span>
+              <span>Day / Sunset / Night</span>
+              <span>16 MP3 V8 + Doppler</span>
+              <span>Low–Ultra</span>
+            </div>
+            <div class="cta">Запустить AUTOBAHN →</div>
+          </div>
+        </a>
+
+        <a class="card" href="./kaiko9/">
+          <div class="cover">
+            <img src="./covers/kaiko9.png" alt="KAIKO-9: HADAL DESCENT" />
+            <span class="badge">02 · DEEP-SEA 6-DOF</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h2>KAIKO-9: HADAL DESCENT</h2>
+              <span class="year">10,900 M</span>
+            </div>
+            <p>
+              Погружение в Марианскую впадину на батискафе KAIKO-9: 3D-импульсный сонар по каньону, затонувший корабль Nereus-4, Чёрные Курильщики, 16-м Левиафан-Удильщик, стелс «Тихий ход» и живые 3D-экраны внутри кокпита.
+            </p>
+            <div class="tags">
+              <span>3D Sonar Shader</span>
+              <span>Live 3D Cockpit</span>
+              <span>Leviathan AI</span>
+              <span>60 FPS Ultra</span>
+            </div>
+            <div class="cta">Запустить KAIKO-9 →</div>
+          </div>
+        </a>
+
+        <a class="card" href="./orbital89/">
+          <div class="cover">
+            <img src="./covers/orbital89.png" alt="ORBITAL SIGNAL // 1989" />
+            <span class="badge">03 · RETRO ZERO-G</span>
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <h2>ORBITAL SIGNAL // 1989</h2>
+              <span class="year">SATURN RINGS</span>
+            </div>
+            <p>
+              Кассетный ретро-космос 1989 года в ледяных кольцах Сатурна: Zero-G буксир VOSKHOD-89, магнитный захват 6 капсул «Чёрного Сигнала», стыковка со станцией ZARYA-7, VHS 1989 фильтр и живой янтарный ЭЛТ-осциллограф.
+            </p>
+            <div class="tags">
+              <span>VHS 1989 / Clean</span>
+              <span>Live CRT Scope</span>
+              <span>6-DOF Zero-G</span>
+              <span>60 FPS Ultra</span>
+            </div>
+            <div class="cta">Запустить ORBITAL →</div>
+          </div>
+        </a>
+      </section>
+
+      <footer>
+        <span>Управление: Клавиатура · Геймпад · Сенсорный экран (портрет + ландшафт)</span>
+        <span>Запуск одной командой: node scripts/serve_all.mjs</span>
+      </footer>
+    </main>
+  </body>
+</html>
